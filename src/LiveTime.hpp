@@ -15,7 +15,7 @@ inline bool next(bool online, tm &local) {
     if (online && !wasOnline) {
         sntp_set_sync_interval(syncIntervalMs);
         sntp_set_time_sync_notification_cb([](timeval *) { received = true; });
-        configTzTime(scene::sydney, "au.pool.ntp.org", "pool.ntp.org", "time.google.com");
+        configTzTime(scene::zone, "au.pool.ntp.org", "pool.ntp.org", "time.google.com");
         Serial.printf("Time requesting NTP, interval %u seconds\n",sntp_get_sync_interval()/1000u);
     }
     wasOnline = online;

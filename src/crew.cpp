@@ -214,7 +214,7 @@ void tick() {
         readout::Line line;
         line.set(here);
         header(line);
-        if(changed) Serial.printf("Time Sydney %s %s\n",line.clock,line.date);
+        if(changed) Serial.printf("Time %s %s\n",line.clock,line.date);
     }
     // Schedule by epoch minute, including DST jumps. Discard obsolete work
     // immediately if a time correction moves outside this job's window.

@@ -55,7 +55,7 @@ void updateClock() {
     }
     current = target.face;
     dots(target.dots);
-    if (changed) Serial.printf("Time Sydney %02d:%02d:%02d %s\n",local.tm_hour,
+    if (changed) Serial.printf("Time %02d:%02d:%02d %s\n",local.tm_hour,
                                local.tm_min,local.tm_sec,local.tm_isdst ? "AEDT" : "AEST");
 }
 #endif
