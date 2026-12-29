@@ -57,12 +57,14 @@ def load_clock(path):
         raise ValueError(f"Invalid JSON at line {exc.lineno}, column {exc.colno}") from None
     except UnicodeError:
         raise ValueError("Expected a UTF-8 file") from None
-    if not isinstance(data, dict) or not set(data) <= {"timezone", "ntp", "dateformat"}:
-        raise ValueError('Expected a JSON object with optional "timezone", "ntp" and "dateformat"')
+    if not isinstance(data, dict) or not set(data) <= {"timezone", "ntp", "dateformat", "workerstyle"}:
+        raise ValueError('Expected a JSON object with optional "timezone", "ntp", "dateformat" and "workerstyle"')
     if "dateformat" in data and data["dateformat"] not in ("dmy", "mdy", "iso"):
         raise ValueError('Expected dateformat to be "dmy", "mdy" or "iso"')
+    if "workerstyle" in data and data["workerstyle"] not in ("crew", "lemmings"):
+        raise ValueError('Expected workerstyle to be "crew" or "lemmings"')
     for field, value in data.items():
-        if field == "dateformat":
+        if field in ("dateformat", "workerstyle"):
             continue
         if not isinstance(value, str) or "\0" in value:
             raise ValueError(f"Expected a valid {field} string")
@@ -110,6 +112,9 @@ def generate_clock(source, target):
     # 0 = dd/mm/yyyy, 1 = mm/dd/yyyy, 2 = yyyy-mm-dd (ISO).
     fmt = {"dmy": 0, "mdy": 1, "iso": 2}[data.get("dateformat", "dmy")]
     rows.append(f"constexpr unsigned dateformat = {fmt};")
+    # 0 = helmet-and-vest crew, 1 = Lemmings-style green hair and dungarees.
+    style = {"crew": 0, "lemmings": 1}[data.get("workerstyle", "crew")]
+    rows.append(f"constexpr unsigned workerstyle = {style};")
     rows.append("}")
     write_if_changed(target, ("\n".join(rows) + "\n").encode())
 

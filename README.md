@@ -158,6 +158,7 @@ These examples use current time-zone rules; daylight-saving rules may need updat
 - `timezone` accepts a [POSIX TZ rule](https://www.gnu.org/software/libc/manual/html_node/TZ-Variable.html). Use a fixed offset such as `UTC0` or supply both daylight-saving transitions in month.week.weekday form as shown above. The build checks syntax. Use the POSIX rule from the table, not an IANA name like `Europe/Stockholm`.
 - `ntp` sets the first time server by hostname or IPv4 address. The default is `au.pool.ntp.org`, with `pool.ntp.org` and `time.google.com` as backups.
 - `dateformat` accepts `dmy` (dd/mm/yyyy, default), `mdy` (mm/dd/yyyy) or `iso` (yyyy-mm-dd).
+- `workerstyle` accepts `crew` (default, yellow helmets and orange vests) or `lemmings` (solid green hair, blue dungarees and bare skin, an homage to the classic game). Only the sprite changes; the animation and choreography are identical.
 
 For host tests run `python3 tools/test-wifi.py`, `tools/test-deploy.sh` and `pio test -e native`. To check the periodic sync, monitor at 115200 baud and look for a second time synchronization message about ten minutes after the first.
 

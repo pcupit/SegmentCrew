@@ -3,6 +3,7 @@
 #include <TFT_eSPI.h>
 #include <sys/time.h>
 #include "Crew.hpp"
+#include "ClockConfig.hpp"
 #include "Network.hpp"
 #include "LiveTime.hpp"
 #include "Readout.hpp"
@@ -17,6 +18,7 @@ TFT_eSprite strip(&lcd);
 constexpr int band=32;
 constexpr uint16_t dark=0x10e4, green=0x3fee, ink=0x0842, steel=0x7410;
 constexpr uint16_t blue=0x2b71, yellow=0xff05, orange=0xfba0, white=0xe73c;
+constexpr uint16_t tunic=0x54bf, hair=0x05e0, skin=0xfe0f;
 
 crew::Plan plan;
 crew::Pose actors[28];
@@ -113,26 +115,49 @@ void ladder(const crew::Job &j,const crew::Pose &p) {
 
 void worker(const crew::Pose &p) {
     int x=p.x,y=p.feet;
+    const bool lem=clockcfg::workerstyle==1;
     if(x<-14 || x>334 || y<top || y-30>=top+band) return;
-    for(int s : {-1,1}) {
-        int f=y-(p.step*s>0?3:0);
-        int leg=x+s*3+(y==p.ground?s*p.step:0);
-        box(leg-2,y-9,4,f-y+9,blue);
-        box(leg-2+(p.direction<0?-1:0),f-2,5,3,ink);
-        box(leg-2,f-2,4,1,white);
+    const int b=p.direction;
+    if(lem) {
+        // Lemmings homage: solid green mop, dungarees and bare skin.
+        for(int s : {-1,1}) {
+            int f=y-(p.step*s>0?3:0);
+            int leg=x+s*3+(y==p.ground?s*p.step:0);
+            box(leg-2,y-8,4,f-y+8,skin);
+            box(leg-2+(b<0?-1:0),f-2,5,3,skin);
+        }
+        y-=p.step==1;
+        box(x-4,y-17,9,9,tunic);
+        box(x-4,y-20,2,4,tunic);
+        box(x+3,y-20,2,4,tunic);
+        box(x-2,y-20,5,3,skin);
+        box(x-3+b,y-24,6,5,skin);
+        box(x+5*b-1,y-22,2,2,skin);
+        box(x+2*b-1,y-23,1,2,ink);
+        box(x-6,y-30,11,6,hair);
+        box(x-1+4*b,y-30,3,2,dark);
+        box(x-2-4*b,y-27,4,8,hair);
+    } else {
+        for(int s : {-1,1}) {
+            int f=y-(p.step*s>0?3:0);
+            int leg=x+s*3+(y==p.ground?s*p.step:0);
+            box(leg-2,y-9,4,f-y+9,blue);
+            box(leg-2+(b<0?-1:0),f-2,5,3,ink);
+            box(leg-2,f-2,4,1,white);
+        }
+        y-=p.step==1;
+        box(x-6,y-17,12,11,ink);
+        box(x-5,y-17,10,9,orange);
+        for(int s : {-3,2}) box(x+s,y-16,2,8,yellow);
+        box(x-5,y-12,10,2,white);
+        box(x-5,y-24,10,7,ink);
+        box(x-4+b,y-23,8,5,skin);
+        box(x+2*b-1,y-23,2,3,ink);
+        box(x-5,y-27,10,4,yellow);
+        box(x-3,y-29,6,3,yellow);
+        box(x-1,y-28,2,3,0xfff4);
+        box(x-6+b,y-25,12,2,orange);
     }
-    y-=p.step==1;
-    box(x-6,y-17,12,11,ink);
-    box(x-5,y-17,10,9,orange);
-    for(int s : {-3,2}) box(x+s,y-16,2,8,yellow);
-    box(x-5,y-12,10,2,white);
-    box(x-5,y-24,10,7,ink);
-    box(x-4+p.direction,y-23,8,5,0xfe0f);
-    box(x+2*p.direction-1,y-23,2,3,ink);
-    box(x-5,y-27,10,4,yellow);
-    box(x-3,y-29,6,3,yellow);
-    box(x-1,y-28,2,3,0xfff4);
-    box(x-6+p.direction,y-25,12,2,orange);
     for(int s : {-1,1}) {
         int hand=p.carrying?y-17:(y<p.ground?y-16+s*p.step*4:y-12+s*p.step);
         int end=x+7*s;
@@ -141,8 +166,8 @@ void worker(const crew::Pose &p) {
             hand=y-19;
         }
         for(int k=0;k<3;++k)
-            strip.drawLine(x+4*s,y-16+k-top,end,hand+k-top,blue);
-        box(end-1,hand,3,3,white);
+            strip.drawLine(x+4*s,y-16+k-top,end,hand+k-top,lem?skin:blue);
+        box(end-1,hand,3,3,lem?skin:white);
     }
 }
 
