@@ -191,9 +191,9 @@ The clock retries failed lookups after ten minutes and checks again when it reco
 
 The firmware uses [local transition data](include/ZoneData.hpp) for 598 IANA zone names, including daylight-saving changes. The table covers 2024 through the signed 32-bit time limit in January 2038. To refresh it after rule changes, run `python3 tools/generate-zones.py` on Linux with Python 3.9+ and current system tzdata, then rebuild. Normal builds use the included table.
 
-## Time zone, NTP and date format
+## Time zone, NTP, date format and rotation
 
-Create `clock.local.json` beside `platformio.ini` and rebuild and upload after editing. Git ignores this file. All three settings are optional. For example, this keeps automatic detection and changes only the date format.
+Create `clock.local.json` beside `platformio.ini` and rebuild and upload after editing. Git ignores this file. All four settings are optional. For example, this keeps automatic detection and changes only the date format.
 
 ```json
 { "dateformat": "iso" }
@@ -205,7 +205,8 @@ To lock the clock to Stockholm time, copy [clock.example.json](clock.example.jso
 {
   "timezone": "CET-1CEST,M3.5.0,M10.5.0/3",
   "ntp": "se.pool.ntp.org",
-  "dateformat": "iso"
+  "dateformat": "iso",
+  "flip": false
 }
 ```
 
@@ -225,6 +226,7 @@ These examples use current time-zone rules; daylight-saving rules may need updat
 - `timezone` accepts a [POSIX TZ rule](https://www.gnu.org/software/libc/manual/html_node/TZ-Variable.html). Use a fixed offset such as `UTC0` or supply both daylight-saving transitions in month.week.weekday form as shown above. The build checks syntax. Use the POSIX rule from the table, not an IANA name like `Europe/Stockholm`.
 - `ntp` sets the first time server by hostname or IPv4 address. The default is `au.pool.ntp.org`, with `pool.ntp.org` and `time.google.com` as backups.
 - `dateformat` accepts `dmy` (dd/mm/yyyy, default), `mdy` (mm/dd/yyyy) or `iso` (yyyy-mm-dd).
+- `flip` set to `true` turns the image 180 degrees, so the USB connectors end up on the left instead of the right. The default is `false`.
 
 For host tests run `python3 tools/test-wifi.py`, `tools/test-deploy.sh` and `pio test -e native`. To check the periodic sync, monitor at 115200 baud and look for a second time synchronization message about ten minutes after the first.
 

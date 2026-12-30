@@ -6,6 +6,7 @@
 #include "Network.hpp"
 #include "LiveTime.hpp"
 #include "Readout.hpp"
+#include "Rotation.hpp"
 #include "PhoneSetup.hpp"
 #include "UsbWifi.hpp"
 
@@ -333,7 +334,7 @@ void tick() {
 void setup() {
     Serial.begin(115200);
     lcd.init();
-    lcd.setRotation(PANEL_ROTATION);
+    lcd.setRotation(panelRotation);
     lcd.fillScreen(dark);
     if(phone::load()) {
         phone::begin(lcd);

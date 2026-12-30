@@ -3,6 +3,7 @@
 #include <TFT_eSPI.h>
 #include "Segments.hpp"
 #include "Network.hpp"
+#include "Rotation.hpp"
 #ifdef CYD_LIVE
 #include "LiveTime.hpp"
 #endif
@@ -62,9 +63,9 @@ void updateClock() {
 
 void draw() {
     panel.init();
-    panel.setRotation(PANEL_ROTATION);
+    panel.setRotation(panelRotation);
     Serial.printf("Segment Crew " PANEL_NAME " %dx%d rotation %d\n",
-                  panel.width(),panel.height(),PANEL_ROTATION);
+                  panel.width(),panel.height(),panelRotation);
     panel.fillScreen(background);
     for (const auto &digit : visible.pieces)
         for (const auto &piece : digit)

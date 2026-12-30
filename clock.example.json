@@ -1,5 +1,6 @@
 {
   "timezone": "CET-1CEST,M3.5.0,M10.5.0/3",
   "ntp": "se.pool.ntp.org",
-  "dateformat": "iso"
+  "dateformat": "iso",
+  "flip": false
 }

@@ -54,6 +54,11 @@ int main() {
 #else
     if (clockcfg::dateformat != 0) return 1;
 #endif
+#ifdef EXPECTED_FLIP
+    if (!clockcfg::flip) return 1;
+#else
+    if (clockcfg::flip) return 1;
+#endif
     return 0;
 }
 ''')
@@ -65,7 +70,9 @@ int main() {
                            ["-DEXPECTED_TZ=" + literal("UTC0"), "-DEXPECTED_NTP=" + literal("192.168.1.1")]),
                           (dict(dateformat="iso"), ["-DEXPECTED_FMT=2"]),
                           (dict(dateformat="mdy"), ["-DEXPECTED_FMT=1"]),
-                          (dict(dateformat="dmy"), ["-DEXPECTED_FMT=0"])]:
+                          (dict(dateformat="dmy"), ["-DEXPECTED_FMT=0"]),
+                          (dict(flip=False), []),
+                          (dict(flip=True), ["-DEXPECTED_FLIP"])]:
         if data is not None:
             clock.write_text(json.dumps(data))
         generate_clock(clock, clock_header)
@@ -75,7 +82,8 @@ int main() {
                  '{"timezone":"UTC25"}', '{"timezone":"EST5EDT,M13.4.0,M11.1.0"}',
                  '{"timezone":"CET-1CEST,M3.5.9,M10.5.0/3"}', '{', '[]', '{"zone":"x"}', '{"timezone":5}', '{"ntp":""}',
                  '{"timezone":"' + "x"*81 + '"}', '{"ntp":"bad host/name"}', '{"ntp":null}',
-                 '{"dateformat":"yyyy"}', '{"dateformat":1}', '{"dateformat":null}']:
+                 '{"dateformat":"yyyy"}', '{"dateformat":1}', '{"dateformat":null}',
+                 '{"flip":"true"}', '{"flip":1}', '{"flip":null}']:
         clock.write_text(data)
         try:
             generate_clock(clock, clock_header)
@@ -83,4 +91,4 @@ int main() {
             pass
         else:
             raise AssertionError("Invalid clock configuration was accepted: " + data)
-print("Clock timezone and NTP configuration checks passed.")
+print("Clock timezone, NTP, date format and flip configuration checks passed.")

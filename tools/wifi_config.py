@@ -57,12 +57,14 @@ def load_clock(path):
         raise ValueError(f"Invalid JSON at line {exc.lineno}, column {exc.colno}") from None
     except UnicodeError:
         raise ValueError("Expected a UTF-8 file") from None
-    if not isinstance(data, dict) or not set(data) <= {"timezone", "ntp", "dateformat"}:
-        raise ValueError('Expected a JSON object with optional "timezone", "ntp" and "dateformat"')
+    if not isinstance(data, dict) or not set(data) <= {"timezone", "ntp", "dateformat", "flip"}:
+        raise ValueError('Expected a JSON object with optional "timezone", "ntp", "dateformat" and "flip"')
     if "dateformat" in data and data["dateformat"] not in ("dmy", "mdy", "iso"):
         raise ValueError('Expected dateformat to be "dmy", "mdy" or "iso"')
+    if not isinstance(data.get("flip", False), bool):
+        raise ValueError("Expected flip to be true or false")
     for field, value in data.items():
-        if field == "dateformat":
+        if field in ("dateformat", "flip"):
             continue
         if not isinstance(value, str) or "\0" in value:
             raise ValueError(f"Expected a valid {field} string")
@@ -110,6 +112,7 @@ def generate_clock(source, target):
     # 0 = dd/mm/yyyy, 1 = mm/dd/yyyy, 2 = yyyy-mm-dd (ISO).
     fmt = {"dmy": 0, "mdy": 1, "iso": 2}[data.get("dateformat", "dmy")]
     rows.append(f"constexpr unsigned dateformat = {fmt};")
+    rows.append(f"constexpr bool flip = {'true' if data.get('flip', False) else 'false'};")
     rows.append("}")
     write_if_changed(target, ("\n".join(rows) + "\n").encode())
 

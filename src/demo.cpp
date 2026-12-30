@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <TFT_eSPI.h>
 #include "Demo.hpp"
+#include "Rotation.hpp"
 
 namespace {
 TFT_eSPI lcd;
@@ -115,7 +116,7 @@ void frame(const demo::Pose &p) {
 void setup() {
     Serial.begin(115200);
     lcd.init();
-    lcd.setRotation(PANEL_ROTATION);
+    lcd.setRotation(panelRotation);
     lcd.fillScreen(dark);
     for(const auto &digit:yard.pieces)
         for(const auto &s:digit)
