@@ -14,6 +14,20 @@ static uint32_t started=0, showResult=0;
 enum Result { Pending, Joined, Rejected };
 static std::atomic<Result> result{Pending};
 
+#ifdef CREW_CORES3SE
+// No BOOT button on this board: a touch anywhere on the screen instead.
+constexpr char cancelHint[]="Scan in app   /   Touch to cancel";
+inline void prepareButton() {}
+inline bool pressing() {
+    int32_t x,y;
+    return screen->getTouch(&x,&y);
+}
+#else
+constexpr char cancelHint[]="Scan in app   /   BOOT to cancel";
+inline void prepareButton() { pinMode(CREW_SETUP_BUTTON,INPUT_PULLUP); }
+inline bool pressing() { return digitalRead(CREW_SETUP_BUTTON)==LOW; }
+#endif
+
 inline void message(const char *text) {
     screen->fillScreen(TFT_BLACK);
     screen->setTextColor(TFT_WHITE,TFT_BLACK);
@@ -33,7 +47,7 @@ inline void displayQR(esp_qrcode_handle_t qr) {
     screen->setTextColor(TFT_BLACK,TFT_WHITE);
     screen->drawString("ESP BLE Provisioning",160,13);
     screen->setTextSize(1);
-    screen->drawString("Scan in app   /   BOOT to cancel",160,226);
+    screen->drawString(cancelHint,160,226);
 }
 
 inline void finish(const char *status) {
@@ -46,7 +60,7 @@ inline void begin(TFT_eSPI &lcd) {
     active=true;
     screen=&lcd;
     message("Starting Bluetooth");
-    pinMode(CREW_SETUP_BUTTON,INPUT_PULLUP);
+    prepareButton();
     WiFi.persistent(false);
     WiFi.setAutoReconnect(false);
     WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t) {
@@ -92,14 +106,14 @@ inline void tick() {
         Serial.println(ok?"Segment Crew profile saved":"Segment Crew save failed");
         finish(ok?"Wi-Fi saved":"Save failed");
     } else if(result==Rejected) finish("Wi-Fi failed. Retry");
-    else if(now-started>180000 || (now-started>1000 && digitalRead(CREW_SETUP_BUTTON)==LOW))
+    else if(now-started>180000 || (now-started>1000 && pressing()))
         finish("Setup cancelled");
 }
 
 inline void button() {
     static uint32_t pressed=0;
     static bool armed=false;
-    if(digitalRead(CREW_SETUP_BUTTON)==LOW) {
+    if(pressing()) {
         if(!pressed) pressed=millis();
         if(!armed && millis()-pressed>=2000) {
             armed=true;

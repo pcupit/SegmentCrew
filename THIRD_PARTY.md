@@ -4,6 +4,7 @@ The MIT license covers original SegmentCrew material. The [browser installer](ht
 
 - [Arduino-ESP32 2.0.17](https://github.com/espressif/arduino-esp32/tree/2.0.17) includes WiFi and Preferences. The core uses LGPL-2.1 and incorporates separately licensed ESP-IDF components and vendor libraries.
 - [TFT_eSPI 2.5.43](https://github.com/Bodmer/TFT_eSPI/blob/master/license.txt) includes BSD, MIT and component-specific notices, including Adafruit contributions.
+- [M5GFX 0.3.1](https://github.com/m5stack/M5GFX/tree/0.3.1) is MIT licensed and is used only by the CoreS3 SE build.
 - [Unity 2.6.1](https://github.com/ThrowTheSwitch/Unity/tree/v2.6.1) is an MIT-licensed native test dependency.
 - [PlatformIO](https://github.com/platformio/platformio-core) and [Espressif32](https://github.com/platformio/platform-espressif32) are external build tools.
 

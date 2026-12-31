@@ -1,6 +1,6 @@
 #ifdef CYD_CREW
 #include <Arduino.h>
-#include <TFT_eSPI.h>
+#include "Canvas.hpp"
 #include <sys/time.h>
 #include "Crew.hpp"
 #include "Network.hpp"
@@ -340,7 +340,7 @@ void setup() {
         return;
     }
     phone::screen=&lcd;
-    pinMode(CREW_SETUP_BUTTON,INPUT_PULLUP);
+    phone::prepareButton();
     esp_bt_controller_mem_release(ESP_BT_MODE_BTDM);
     buffered=strip.createSprite(320,band)!=nullptr;
     startup();
