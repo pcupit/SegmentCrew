@@ -18,6 +18,16 @@ Both options include the same clock, Wi-Fi setup and animations. Check the displ
 
 For PlatformIO, use `pio run -e crew_ili9341` (default) or `pio run -e crew_st7789`. For a manual upload use the same environment with `-t upload --upload-port "$PORT"` after [checking the board and backing it up](#usb-and-first-flash). The default for `./deploy.sh` remains ILI9341.
 
+### M5Stack CoreS3 SE
+
+Build and upload over USB with PlatformIO:
+
+```sh
+pio run -e crew_cores3se -t upload --upload-port "$PORT"
+```
+
+The clock, animations and [phone setup](#add-wi-fi-from-a-phone) are the same. Touch the screen wherever the instructions say BOOT. The browser installer and `./deploy.sh` are for the CYD only.
+
 ## Building from source
 
 1. On Linux or macOS, run `chmod +x deploy.sh tools/test-deploy.sh` once after cloning. Follow [Linux build](#linux-build) and [USB and first flash](#usb-and-first-flash). On macOS, use [macOS build and USB upload](#macos-build-and-usb-upload) instead of the Linux commands. Back up the board before replacing its firmware.
